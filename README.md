@@ -23,6 +23,7 @@ For development with live reload, run `npm run dev` and open the address Vite pr
 
 - **Concerts:** a stadium with about 9,300 seats. Tap a section to fly in, then tap a seat to see the stage from it.
 - **Movies:** a 96-seat screening room with leather recliners. Tap a seat to sit in it; the house lights go down and the film starts.
+- **Real halls:** seat-view previews of the INOX IMAX at Phoenix Palassio and a PVR LUXE hall at Lulu Mall, Lucknow. Seat totals are published figures; the row plans are estimates. Preview only, with no checkout.
 - **Best seats:** picks the best free seats together. It also works without a mouse or WebGL.
 - **Seat holds:** seats are held for 8 minutes at checkout. A seat cannot be sold twice: the database key on show and seat prevents it.
 - **Live updates:** seats taken by someone else change colour straight away.
@@ -39,6 +40,10 @@ For development with live reload, run `npm run dev` and open the address Vite pr
 | `src/scene/` | Three.js stadium, screening room and camera |
 | `src/art.js` | Poster and screen art, drawn in code |
 | `src/pages/` | Listing, booking, ticket and lookup pages |
+
+## Add or correct a hall
+
+Edit `HALLS` in `shared/layouts.js`: rows, seats per row, spacing, slope, and room and screen size, all in metres. A hall with a `name` appears on the home page. Move anything you have confirmed from `estimated` to `published`.
 
 ## API
 

@@ -1,5 +1,6 @@
 import { api } from '../api.js';
 import { drawArt } from '../art.js';
+import { HALLS } from '../../shared/layouts.js';
 import { clock, esc, rupees, shortDay } from '../util.js';
 
 export const header = `<header class="top"><a class="brand" href="#/">Sightline</a><nav>
@@ -31,7 +32,10 @@ export async function home(app, current) {
       <div class="split"><h2>At the cinema</h2><div class="days" role="group" aria-label="Day"></div></div>
       <div class="grid"></div>
     </div></section>
-    </main><footer class="wrap">Sample listings. The artists, films and venues are made up, and no payment is taken.</footer>`;
+    <section class="wrap halls"><h2>Real halls in Lucknow</h2>
+      <p>Sit in any seat of a 3D estimate built from published seat counts. Preview only, no tickets sold.</p>
+      <div class="pair">${Object.entries(HALLS).filter(([, h]) => h.name).map(([id, h]) => `<a href="#/hall/${id}"><b>${esc(h.place)}</b><span>${esc(h.name)}, ${h.rows * h.perRow} seats</span></a>`).join('')}</div>
+    </section></main><footer class="wrap">Sample listings. The artists, films and venues are made up, and no payment is taken.</footer>`;
 
   const days = app.querySelector('.days');
   const grid = app.querySelector('.grid');
