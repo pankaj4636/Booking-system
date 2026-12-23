@@ -119,6 +119,24 @@ const scenes = {
       c.fill();
     });
   },
+  cricket(c, w, h) {
+    sky(c, w, h, '#0c3b2c', '#07251c');
+    c.fillStyle = '#ff5b3a';
+    c.fillRect(0, 0, w, h * 0.17);
+    c.textBaseline = 'middle';
+    const text = (label, x, y, size, fill, align = 'left') => {
+      c.font = `800 ${h * size}px "Big Shoulders Variable", Impact, sans-serif`;
+      c.textAlign = align;
+      c.fillStyle = fill;
+      c.fillText(label, x, y);
+    };
+    text('SAMPLE MATCH', w * 0.05, h * 0.09, 0.11, '#1f0b0f');
+    text('HOME', w * 0.05, h * 0.36, 0.17, '#fbf3e6');
+    text('164/4', w * 0.95, h * 0.36, 0.26, '#fbf3e6', 'right');
+    text('AWAY', w * 0.05, h * 0.6, 0.12, '#a9d3c0');
+    text('186/7', w * 0.95, h * 0.6, 0.15, '#a9d3c0', 'right');
+    text('Need 23 from 16 balls', w * 0.05, h * 0.84, 0.13, '#ffd08a');
+  },
   'orbit-nine'(c, w, h, t) {
     sky(c, w, h, '#03070d', '#0b1c26');
     for (let i = 0; i < 130; i++) {

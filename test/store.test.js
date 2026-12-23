@@ -13,8 +13,8 @@ function setup() {
 }
 const person = { name: 'Asha Rao', email: 'Asha@Example.com' };
 
-test('seat ids are unique in both venues', () => {
-  for (const kind of ['concert', 'movie']) {
+test('seat ids are unique in every venue', () => {
+  for (const kind of ['concert', 'movie', 'cricket']) {
     const ids = getSeats(kind).map((s) => s.id);
     assert.equal(new Set(ids).size, ids.length);
   }
@@ -68,4 +68,12 @@ test('concert shows fall on Saturdays', () => {
 test('the Lucknow previews match the published seat counts', () => {
   assert.equal(hallSeats(HALLS['palassio-imax']).length, 323);
   assert.equal(hallSeats(HALLS['lulu-luxe']).length, 48);
+});
+
+test('Ekana has its published blocks and roughly 50,000 seats', () => {
+  const seats = getSeats('cricket');
+  assert.ok(Math.abs(seats.length - 50000) < 500, String(seats.length));
+  const names = new Set(seats.map((s) => s.section));
+  for (const n of [1, 2, 3, 4, 5, 7, 8, 9, 10, 11]) assert.ok(names.has(`Lower Block ${n}`) && names.has(`Upper Block ${n}`));
+  assert.ok(names.has('North Box 10') && names.has('South Box 22') && names.has('North Gallery Centre'));
 });

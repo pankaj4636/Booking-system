@@ -1,52 +1,7 @@
 import * as THREE from 'three';
 import { BOWL, STAGE } from '../../shared/layouts.js';
-import { beam, glowingLambert, instanced, person, stadiumSeat } from './parts.js';
+import { beam, glowingLambert, instanced, person, points, ringStrip, stadiumSeat } from './parts.js';
 
-const rad = THREE.MathUtils.degToRad;
-
-// A strip of quads between rings of an ellipse: [semi-axis a, semi-axis b, height].
-function ringStrip(rings, from = 0, to = 360, steps = 120) {
-  const pos = [];
-  const index = [];
-  const cols = steps + 1;
-  rings.forEach(([a, b, y]) => {
-    for (let i = 0; i < cols; i++) {
-      const t = rad(from + ((to - from) * i) / steps);
-      pos.push(a * Math.cos(t), y, b * Math.sin(t));
-    }
-  });
-  for (let r = 0; r < rings.length - 1; r++) {
-    for (let i = 0; i < steps; i++) {
-      const p = r * cols + i;
-      index.push(p, p + cols, p + 1, p + 1, p + cols, p + cols + 1);
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setIndex(index);
-  const flat = g.toNonIndexed();
-  flat.computeVertexNormals();
-  return flat;
-}
-
-const dot = (() => {
-  const c = Object.assign(document.createElement('canvas'), { width: 32, height: 32 });
-  const x = c.getContext('2d');
-  const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
-  g.addColorStop(0.25, '#fff');
-  g.addColorStop(1, '#000');
-  x.fillStyle = g;
-  x.fillRect(0, 0, 32, 32);
-  return c;
-})();
-
-function points(list, size, color, opacity = 1) {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(list, 3));
-  return new THREE.Points(g, new THREE.PointsMaterial({
-    size, color, map: new THREE.CanvasTexture(dot), transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending,
-  }));
-}
 
 export function buildStadium({ seats, art, taken }) {
   const root = new THREE.Group();

@@ -6,14 +6,15 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { drawArt } from '../art.js';
 import { buildCinema } from './cinema.js';
+import { buildCricket } from './cricket.js';
 import { buildStadium } from './stadium.js';
 
 const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
 const COLORS = { taken: '#3b3036', selected: '#ffffff', hover: '#fff0c9' };
 
 export class Venue {
-  constructor(canvas, { kind, seats, tiers, eventId, taken, hall, flyover, onSeat, onSection, onHover, onMode }) {
-    Object.assign(this, { canvas, kind, seats, taken, onSeat, onSection, onHover, onMode });
+  constructor(canvas, { kind, seats, tiers, eventId, taken, hall, flyover, people = taken, onSeat, onSection, onHover, onMode }) {
+    Object.assign(this, { canvas, kind, seats, taken, people, onSeat, onSection, onHover, onMode });
     this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.index = new Map(seats.map((s, i) => [s.id, i]));
     this.tierColor = Object.fromEntries(tiers.map((t) => [t.id, new THREE.Color(t.color)]));
@@ -28,11 +29,11 @@ export class Venue {
     this.renderer.shadowMap.enabled = kind === 'movie';
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
-    this.art = Object.assign(document.createElement('canvas'), { width: 1024, height: kind === 'concert' ? 478 : hall ? Math.round(1024 * hall.screen.height / hall.screen.width) : 432 });
+    this.art = Object.assign(document.createElement('canvas'), { width: 1024, height: kind !== 'movie' ? 478 : hall ? Math.round(1024 * hall.screen.height / hall.screen.width) : 432 });
     this.eventId = eventId;
     drawArt(this.art, eventId, 0);
 
-    const build = kind === 'movie' ? buildCinema : buildStadium;
+    const build = { movie: buildCinema, cricket: buildCricket, concert: buildStadium }[kind];
     this.set = build({ seats, art: this.art, taken, hall, renderer: this.renderer });
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(this.set.background);
@@ -40,7 +41,7 @@ export class Venue {
     this.scene.environment = this.set.environment ?? null;
     this.scene.add(this.set.root);
 
-    this.camera = new THREE.PerspectiveCamera(50, 1, 0.08, 700);
+    this.camera = new THREE.PerspectiveCamera(50, 1, 0.12, this.set.far ?? 700);
     if (!flyover) this.controls = new OrbitControls(this.camera, canvas);
     if (this.controls) Object.assign(this.controls, { enablePan: false, enableDamping: true, dampingFactor: 0.08, rotateSpeed: 0.55 });
 
@@ -128,11 +129,24 @@ export class Venue {
   placePeople() {
     const m = new THREE.Matrix4();
     const none = new THREE.Matrix4().makeScale(0, 0, 0);
+    const near = this.set.nearCrowd;
+    const me = near && this.seatId ? this.seats[this.index.get(this.seatId)] : null;
+    let close = 0;
     this.seats.forEach((s, i) => {
-      const show = this.taken.has(s.id) && s.id !== this.seatId && (this.seatId || !this.set.peopleOnlyFromSeat);
+      let show = this.people.has(s.id) && s.id !== this.seatId && (this.seatId || !this.set.peopleOnlyFromSeat);
+      if (show && me && close < near.instanceMatrix.count && Math.hypot(s.x - me.x, s.y - me.y, s.z - me.z) < 9) {
+        near.setMatrixAt(close, m.makeRotationY(s.ry).setPosition(s.x, s.y, s.z));
+        near.setColorAt(close++, this.set.shade(i));
+        show = false;
+      }
       this.set.crowd.setMatrixAt(i, show ? m.makeRotationY(s.ry).setPosition(s.x, s.y, s.z) : none);
     });
     this.set.crowd.instanceMatrix.needsUpdate = true;
+    if (near) {
+      near.count = close;
+      near.instanceMatrix.needsUpdate = true;
+      if (near.instanceColor) near.instanceColor.needsUpdate = true;
+    }
   }
 
   refresh() { this.paint(); this.placePeople(); }
@@ -169,7 +183,7 @@ export class Venue {
     const { box } = this.sectionInfo[name];
     const c = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
-    const inward = new THREE.Vector3(-c.x, 0, -12 - c.z).normalize();
+    const inward = new THREE.Vector3(-c.x, 0, (this.kind === 'cricket' ? 0 : -12) - c.z).normalize();
     if (name[0] === 'F') inward.set(0, 0, 1);
     const reach = Math.max(7, size * 0.62) * (this.camera.aspect < 1 ? 1.35 : 1);
     const p = c.clone().addScaledVector(inward, reach).setY(c.y + reach * 0.85);
@@ -226,7 +240,7 @@ export class Venue {
         const i = this.pick(at(e));
         if (i < 0) return;
         const s = this.seats[i];
-        if (this.mode === 'overview' && this.kind === 'concert') this.onSection(s.section);
+        if (this.mode === 'overview' && this.kind !== 'movie') this.onSection(s.section);
         else this.onSeat(s);
       },
       pointercancel: () => { this.down = null; },
@@ -272,7 +286,7 @@ export class Venue {
       const before = this.seats[this.hovered];
       this.hovered = i;
       const now = this.seats[i];
-      if (!(this.mode === 'overview' && this.kind === 'concert' && before?.section === now?.section)) this.paint();
+      if (!(this.mode === 'overview' && this.kind !== 'movie' && before?.section === now?.section)) this.paint();
       this.canvas.style.cursor = i < 0 ? '' : 'pointer';
     }
     this.onHover(i < 0 ? null : { seat: this.seats[i], ...this.pointer });

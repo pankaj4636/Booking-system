@@ -135,6 +135,60 @@ export function hallSeats(hall, tierOf = () => 'hall') {
 
 const cinema = () => hallSeats(HALLS.sample, (r) => (r >= 6 ? 'recliner' : r < 2 ? 'classic' : 'prime'));
 
+// Ekana Cricket Stadium, Lucknow. The field size, block names and total capacity are published.
+// Rows, seats per block, the order of the blocks round the ground and all heights are estimates.
+// North is towards -z and east towards +x. Angles run from east (0) through south (90).
+export const EKANA = {
+  name: 'Ekana Cricket Stadium', place: 'Gomti Nagar Extension, Lucknow',
+  field: { a: 78, b: 80 },
+  lower: { a: 85, b: 87, y: 2.2, rows: 26, depth: 0.82, rise: 0.36 },
+  upper: { a: 110, b: 112, y: 15.5, rows: 26, depth: 0.82, rise: 0.52 },
+  gallery: { a: 85, b: 87, y: 2.2, rows: 24, depth: 0.86, rise: 0.38 },
+  boxes: { a: 107.5, b: 109.5, y: 13.6 },
+  published: ['About 50,000 seats', 'Field about 160 by 156 m', 'Blocks 1 to 5 east and 7 to 11 west, lower and upper', 'North galleries, and corporate boxes at both ends', 'Cantilever roof with no pillars in the stands'],
+  estimated: 'Rows and seats in each block, the exact order of the blocks, stand height and slope, the roof shape, screens and all colours. Sources disagree on the number of boxes',
+  links: [['Ekana Sportz City', 'https://ekana.com/cricket-stadium'], ['Field size', 'https://simple.wikipedia.org/wiki/Ekana_Cricket_Stadium'], ['Block names', 'https://stadiumseatingplan.com/india/ekana-cricket-stadium-seating-plan-lucknow/'], ['East and west stands', 'https://www.timesofsports.com/cricket/stadium/india/which-is-the-best-stand-in-ekana-stadium/']],
+  tiers: [
+    { id: 'lower', name: 'Lower blocks', color: '#ff6a3d' },
+    { id: 'upper', name: 'Upper blocks', color: '#6fc3d6' },
+    { id: 'gallery', name: 'Galleries', color: '#ff8fb1' },
+    { id: 'box', name: 'Corporate boxes', color: '#ffd9a0' },
+  ],
+};
+
+function ekana() {
+  const seats = [];
+  const block = (section, tier, ring, from, to, spacing = 0.5) => {
+    for (let r = 0; r < ring.rows; r++) {
+      arcSeats(ring.a + r * ring.depth, ring.b + r * ring.depth, rad(from), rad(to), spacing, 1.6)
+        .forEach((p, i) => seat(seats, section, rowName(r), i + 1, tier, p.x, ring.y + r * ring.rise, p.z, facing(p.x, p.z, 0, 0)));
+    }
+  };
+  for (let i = 0; i < 5; i++) {
+    for (const tier of ['lower', 'upper']) {
+      const name = tier === 'lower' ? 'Lower' : 'Upper';
+      block(`${name} Block ${i + 1}`, tier, EKANA[tier], -55 + i * 22, -33 + i * 22);
+      block(`${name} Block ${i + 7}`, tier, EKANA[tier], 125 + i * 22, 147 + i * 22);
+    }
+  }
+  block('South Presidential Gallery', 'gallery', EKANA.gallery, 55, 125, 0.68);
+  block('North Gallery A', 'gallery', EKANA.gallery, 235, 257, 0.68);
+  block('North Gallery Centre', 'gallery', EKANA.gallery, 257, 283, 0.68);
+  block('North Gallery B', 'gallery', EKANA.gallery, 283, 305, 0.68);
+  const boxes = (end, count, levels, from) => {
+    const across = count / levels;
+    for (let i = 0; i < count; i++) {
+      const level = Math.floor(i / across);
+      const t = from + 3 + (64 / across) * (i % across);
+      const ring = { ...EKANA.boxes, y: EKANA.boxes.y + level * 4.6, rows: 2, depth: 1.1, rise: 0.35 };
+      block(`${end} Box ${i + 1}`, 'box', ring, t + 0.3, t + 64 / across - 0.3, 0.8);
+    }
+  };
+  boxes('North', 10, 1, 235);
+  boxes('South', 22, 2, 55);
+  return seats;
+}
+
 export const LAYOUTS = {
   concert: {
     build: stadium,
@@ -145,6 +199,7 @@ export const LAYOUTS = {
       { id: 'upper', name: 'Upper tier', color: '#6fc3d6' },
     ],
   },
+  cricket: { build: ekana, tiers: EKANA.tiers },
   movie: {
     build: cinema,
     tiers: [
