@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { drawArt } from '../art.js';
-import { HALLS, getSeats, LAYOUTS } from '../../shared/layouts.js';
+import { EKANA, HALLS, getSeats, LAYOUTS } from '../../shared/layouts.js';
 import { clock, esc, rupees, seatName, shortDay } from '../util.js';
 
 export const header = `<header class="top"><a class="brand" href="#/">Sightline</a><nav>
@@ -49,8 +49,10 @@ export async function home(app, current) {
         <p class="meta">${esc(f.length)}. ${esc(f.rating)}. From ${from(f)}</p><div class="times" data-film="${f.id}"></div></article>`).join('')}</div>
     </div></section>
 
-    <section class="halls"><div class="wrap"><div class="split"><h2>Real halls in Lucknow</h2>
-      <p>3D estimates built from published seat counts. Preview only, no tickets sold.</p></div>
+    <section class="halls"><div class="wrap"><div class="split"><h2>Real venues in Lucknow</h2>
+      <p>3D estimates built from published layouts and seat counts. Preview only, no tickets sold.</p></div>
+      <a class="ground" href="#/ground/ekana"><img src="/ekana.jpg" alt="3D estimate of a night match seen from a seat at Ekana Cricket Stadium" width="1600" height="800" loading="lazy">
+        <b>${esc(EKANA.name)}</b><span>Night match, about 50,000 seats</span></a>
       <div class="pair">${Object.entries(HALLS).filter(([, h]) => h.name).map(([id, h]) => `<a href="#/hall/${id}">
         <img src="/${id}.jpg" alt="3D estimate of the view from a seat at ${esc(h.place)}" width="1200" height="750" loading="lazy">
         <b>${esc(h.place)}</b><span>${esc(h.name)}, ${h.rows * h.perRow} seats</span></a>`).join('')}</div></div></section>

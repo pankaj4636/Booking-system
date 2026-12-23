@@ -29,6 +29,11 @@ async function route() {
       const { hallPreview } = await import('./pages/hall.js');
       if (mine !== turn) return;
       done = hallPreview(app, decodeURIComponent(id));
+    } else if (page === 'ground' && id === 'ekana') {
+      app.innerHTML = '<p class="loading">Opening the stadium</p>';
+      const { groundPreview } = await import('./pages/ground.js');
+      if (mine !== turn) return;
+      done = groundPreview(app);
     } else if (page === 'ticket' && id) done = await ticket(app, decodeURIComponent(id));
     else if (page === 'bookings') done = bookings(app);
     else done = await home(app, () => mine === turn);

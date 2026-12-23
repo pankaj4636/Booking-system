@@ -26,6 +26,7 @@ For development with live reload, run `npm run dev` and open the address Vite pr
 - **Landing page:** scroll to fly from above the stadium down into a seat, live in 3D. Browsers without WebGL, data saver and reduced motion get a still image.
 - **Concerts:** a stadium with about 9,300 seats. Tap a section to fly in, then tap a seat to see the stage from it.
 - **Movies:** a 96-seat screening room with leather recliners. Tap a seat to sit in it; the house lights go down and the film starts.
+- **Ekana Cricket Stadium, Lucknow:** about 50,000 seats with the ground's published block names. Tap a stand, then a seat, to watch a floodlit match from it. Preview only.
 - **Real halls:** seat-view previews of the INOX IMAX at Phoenix Palassio and a PVR LUXE hall at Lulu Mall, Lucknow. Seat totals are published figures; the row plans are estimates. Preview only, with no checkout.
 - **Best seats:** picks the best free seats together. It also works without a mouse or WebGL.
 - **Seat holds:** seats are held for 8 minutes at checkout. A seat cannot be sold twice: the database key on show and seat prevents it.
@@ -43,6 +44,12 @@ For development with live reload, run `npm run dev` and open the address Vite pr
 | `src/scene/` | Three.js stadium, screening room and camera |
 | `src/art.js` | Poster and screen art, drawn in code |
 | `src/pages/` | Listing, booking, ticket and lookup pages |
+
+## Correct the Ekana model
+
+The field size, block names and total capacity are published; rows, seats per block, block order and heights are estimates. They all live in `EKANA` and `ekana()` in `shared/layouts.js`.
+
+![Night match at Ekana](public/ekana.jpg)
 
 ## Add or correct a hall
 
