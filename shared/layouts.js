@@ -103,7 +103,7 @@ export const HALLS = {
     screen: { x: 0, y: 4.6, z: -7, width: 14, height: 5.9 },
   },
   'palassio-imax': {
-    name: 'INOX IMAX, Screen 4', place: 'Phoenix Palassio, Lucknow',
+    name: 'INOX IMAX, Screen 4', place: 'Phoenix Palassio, Lucknow', film: 'tiger-hour',
     rows: 17, perRow: 19, pitch: 0.66, front: 2, depth: 1.3, rise: 0.48, width: 21, height: 13.4,
     screen: { x: 0, y: 6, z: -7, width: 18.38, height: 9.67 },
     published: ['323 seats, from a cinema advertising listing', 'Screen 60.3 ft wide, from a fan-run screen list', 'IMAX picture shape, 1.90 to 1'],
@@ -111,7 +111,7 @@ export const HALLS = {
     links: [['Seat count', 'https://www.excellentpublicity.com/cinema/inox-phoenix-palassio-mall-gomti-nagar-4-imax-gomti-nagar-lucknow-uttar-pradesh'], ['Screen width', 'https://premiumlargeformats.vercel.app/']],
   },
   'lulu-luxe': {
-    name: 'PVR LUXE, Audi 10', place: 'Lulu Mall, Lucknow',
+    name: 'PVR LUXE, Audi 10', place: 'Lulu Mall, Lucknow', film: 'last-ferry',
     rows: 6, perRow: 8, pitch: 1.35, front: 2.6, depth: 2.3, rise: 0.4, width: 16, height: 7.6,
     screen: { x: 0, y: 3.8, z: -6, width: 11, height: 4.6 },
     published: ['48 seats, from a cinema advertising listing', 'A LUXE hall, PVR\'s luxury format'],

@@ -57,7 +57,7 @@ export function hallPreview(app, id) {
 
   try {
     venue = new Venue($('canvas'), {
-      kind: 'movie', hall, seats, tiers: [{ id: 'hall', color: '#ff6a3d' }], eventId: 'tiger-hour', taken: new Set(),
+      kind: 'movie', hall, seats, tiers: [{ id: 'hall', color: '#ff6a3d' }], eventId: hall.film, taken: new Set(),
       onSection() {}, onSeat: sit,
       onHover(h) {
         const tip = $('.tip');

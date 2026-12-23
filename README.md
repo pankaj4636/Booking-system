@@ -2,6 +2,8 @@
 
 Book concert and cinema seats in 3D, and see the view from your seat before you pay.
 
+![Landing page](docs/home.jpg)
+
 | Concert | Cinema |
 | --- | --- |
 | ![Stadium overview](docs/concert.jpg) | ![Screening room](docs/cinema.jpg) |
@@ -21,6 +23,7 @@ For development with live reload, run `npm run dev` and open the address Vite pr
 
 ## What it does
 
+- **Landing page:** scroll to fly from above the stadium down into a seat, live in 3D. Browsers without WebGL, data saver and reduced motion get a still image.
 - **Concerts:** a stadium with about 9,300 seats. Tap a section to fly in, then tap a seat to see the stage from it.
 - **Movies:** a 96-seat screening room with leather recliners. Tap a seat to sit in it; the house lights go down and the film starts.
 - **Real halls:** seat-view previews of the INOX IMAX at Phoenix Palassio and a PVR LUXE hall at Lulu Mall, Lucknow. Seat totals are published figures; the row plans are estimates. Preview only, with no checkout.
