@@ -12,7 +12,7 @@ const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
 const COLORS = { taken: '#3b3036', selected: '#ffffff', hover: '#fff0c9' };
 
 export class Venue {
-  constructor(canvas, { kind, seats, tiers, eventId, taken, onSeat, onSection, onHover, onMode }) {
+  constructor(canvas, { kind, seats, tiers, eventId, taken, hall, onSeat, onSection, onHover, onMode }) {
     Object.assign(this, { canvas, kind, seats, taken, onSeat, onSection, onHover, onMode });
     this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.index = new Map(seats.map((s, i) => [s.id, i]));
@@ -28,12 +28,12 @@ export class Venue {
     this.renderer.shadowMap.enabled = kind === 'movie';
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
-    this.art = Object.assign(document.createElement('canvas'), { width: 1024, height: kind === 'movie' ? 432 : 478 });
+    this.art = Object.assign(document.createElement('canvas'), { width: 1024, height: kind === 'concert' ? 478 : hall ? Math.round(1024 * hall.screen.height / hall.screen.width) : 432 });
     this.eventId = eventId;
     drawArt(this.art, eventId, 0);
 
     const build = kind === 'movie' ? buildCinema : buildStadium;
-    this.set = build({ seats, art: this.art, taken, renderer: this.renderer });
+    this.set = build({ seats, art: this.art, taken, hall, renderer: this.renderer });
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(this.set.background);
     this.scene.fog = new THREE.Fog(this.set.background, ...this.set.fog);

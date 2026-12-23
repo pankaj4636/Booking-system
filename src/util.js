@@ -8,7 +8,7 @@ export const clock = (time) => {
   const [h, m] = time.split(':').map(Number);
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
 };
-export const seatName = (s) => (/^(Classic|Prime|Recliner)$/.test(s.section) ? `Row ${s.row}, seat ${s.num}` : `${s.section.replace(/^F(?=\d)/, 'Floor ')}, row ${s.row}, seat ${s.num}`);
+export const seatName = (s) => (/^(Classic|Prime|Recliner|Hall)$/.test(s.section) ? `Row ${s.row}, seat ${s.num}` : `${s.section.replace(/^F(?=\d)/, 'Floor ')}, row ${s.row}, seat ${s.num}`);
 
 let timer;
 export function toast(text) {

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../server/store.js';
 import { EVENTS, showsFor } from '../server/catalog.js';
-import { getSeats } from '../shared/layouts.js';
+import { getSeats, HALLS, hallSeats } from '../shared/layouts.js';
 
 const START = Date.UTC(2027, 0, 5, 3, 0);
 function setup() {
@@ -63,4 +63,9 @@ test('bad input is refused', () => {
 
 test('concert shows fall on Saturdays', () => {
   for (const s of showsFor(EVENTS[0], START)) assert.equal(new Date(`${s.date}T00:00Z`).getUTCDay(), 6);
+});
+
+test('the Lucknow previews match the published seat counts', () => {
+  assert.equal(hallSeats(HALLS['palassio-imax']).length, 323);
+  assert.equal(hallSeats(HALLS['lulu-luxe']).length, 48);
 });

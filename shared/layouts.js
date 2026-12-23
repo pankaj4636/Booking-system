@@ -6,7 +6,6 @@ const rowName = (i) => String.fromCharCode(65 + i);
 const round = (n) => Math.round(n * 1000) / 1000;
 
 export const STAGE = { x: 0, y: 5, z: -32 };
-export const SCREEN = { x: 0, y: 4.6, z: -7, width: 14, height: 5.9 };
 
 // Bowl geometry, also used to draw the concrete steps under the seats.
 export const BOWL = {
@@ -95,21 +94,46 @@ function stadium() {
   return seats;
 }
 
-// A small screening room: eight rows of twelve leather recliners, steps on both sides.
-export const HALL = { rows: 8, perRow: 12, pitch: 0.98, front: 3.2, depth: 2.05, rise: 0.42, width: 19 };
+// Cinema halls. "sample" is the invented room used for bookings.
+// The Lucknow halls are previews: seat totals are published figures, but nobody publishes
+// the row plans, so rows, spacing, rake and room size are estimates that add up to them.
+export const HALLS = {
+  sample: {
+    rows: 8, perRow: 12, pitch: 0.98, front: 3.2, depth: 2.05, rise: 0.42, width: 19, height: 9.4,
+    screen: { x: 0, y: 4.6, z: -7, width: 14, height: 5.9 },
+  },
+  'palassio-imax': {
+    name: 'INOX IMAX, Screen 4', place: 'Phoenix Palassio, Lucknow',
+    rows: 17, perRow: 19, pitch: 0.66, front: 2, depth: 1.3, rise: 0.48, width: 21, height: 13.4,
+    screen: { x: 0, y: 6, z: -7, width: 18.38, height: 9.67 },
+    published: ['323 seats, from a cinema advertising listing', 'Screen 60.3 ft wide, from a fan-run screen list', 'IMAX picture shape, 1.90 to 1'],
+    estimated: '17 rows of 19, the row spacing and slope, the room size and all colours',
+    links: [['Seat count', 'https://www.excellentpublicity.com/cinema/inox-phoenix-palassio-mall-gomti-nagar-4-imax-gomti-nagar-lucknow-uttar-pradesh'], ['Screen width', 'https://premiumlargeformats.vercel.app/']],
+  },
+  'lulu-luxe': {
+    name: 'PVR LUXE, Audi 10', place: 'Lulu Mall, Lucknow',
+    rows: 6, perRow: 8, pitch: 1.35, front: 2.6, depth: 2.3, rise: 0.4, width: 16, height: 7.6,
+    screen: { x: 0, y: 3.8, z: -6, width: 11, height: 4.6 },
+    published: ['48 seats, from a cinema advertising listing', 'A LUXE hall, PVR\'s luxury format'],
+    estimated: '6 rows of 8, the screen size, the row spacing and slope, the room size and all colours',
+    links: [['Seat count', 'https://connect.pixelspot.in/screens/pvr-superplex-lulu-mall-lucknow-audi-10-lucknow-01a8ab78']],
+  },
+};
 
-function cinema() {
+export function hallSeats(hall, tierOf = () => 'hall') {
   const seats = [];
-  for (let r = 0; r < HALL.rows; r++) {
-    const tier = r >= 6 ? 'recliner' : r < 2 ? 'classic' : 'prime';
-    for (let n = 0; n < HALL.perRow; n++) {
-      const x = (n - (HALL.perRow - 1) / 2) * HALL.pitch;
+  for (let r = 0; r < hall.rows; r++) {
+    const tier = tierOf(r);
+    for (let n = 0; n < hall.perRow; n++) {
+      const x = (n - (hall.perRow - 1) / 2) * hall.pitch;
       seat(seats, tier[0].toUpperCase() + tier.slice(1), rowName(r), n + 1, tier,
-        x, r * HALL.rise, HALL.front + r * HALL.depth, 0);
+        x, r * hall.rise, hall.front + r * hall.depth, 0);
     }
   }
   return seats;
 }
+
+const cinema = () => hallSeats(HALLS.sample, (r) => (r >= 6 ? 'recliner' : r < 2 ? 'classic' : 'prime'));
 
 export const LAYOUTS = {
   concert: {

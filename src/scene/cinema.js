@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { HALL, SCREEN } from '../../shared/layouts.js';
+import { HALLS } from '../../shared/layouts.js';
 import { beam, instanced, person, reclinerBase, reclinerLeather } from './parts.js';
 
 function canvasTexture(w, h, draw, repeat) {
@@ -16,14 +16,16 @@ function canvasTexture(w, h, draw, repeat) {
   return t;
 }
 
-export function buildCinema({ seats, art, renderer }) {
+export function buildCinema({ seats, art, renderer, hall: HALL = HALLS.sample }) {
+  const SCREEN = HALL.screen;
   const root = new THREE.Group();
   const halfW = HALL.width / 2;
   const backZ = HALL.front + HALL.rows * HALL.depth + 1.2;
   const wallZ = SCREEN.z - 0.6;
   const depth = backZ - wallZ;
   const midZ = (backZ + wallZ) / 2;
-  const height = 9.4;
+  const height = HALL.height;
+  const bright = (height / 9.4) ** 1.7; // bigger rooms need stronger lamps
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -105,7 +107,7 @@ export function buildCinema({ seats, art, renderer }) {
     for (let i = 0; i < panels; i++) {
       const z = wallZ + 1.4 + pw * (i + 0.5);
       add(new THREE.BoxGeometry(0.16, height, pw - 0.32), fabric, side * (halfW - 0.08), height / 2, z);
-      const y = 4.4 + Math.max(0, z - HALL.front) * 0.12;
+      const y = Math.min(height - 3.4, height * 0.47 + Math.max(0, z - HALL.front) * (HALL.rise / HALL.depth) * 0.6);
       const wash = add(new THREE.PlaneGeometry(pw - 0.34, 6.6), washMaterial, side * (halfW - 0.18), y, z, (-side * Math.PI) / 2);
       wash.receiveShadow = false;
       add(new THREE.CylinderGeometry(0.11, 0.11, 0.5, 14), metal, side * (halfW - 0.3), y, z);
@@ -140,9 +142,9 @@ export function buildCinema({ seats, art, renderer }) {
       add(new THREE.CircleGeometry(0.09, 16).rotateX(Math.PI / 2), spots, (i - 1.5) * 4, height - 0.02, SCREEN.z + 3 + k * 6);
     }
   }
-  const house = new THREE.SpotLight('#ffe2c4', 300, 45, 0.95, 0.8, 1.7);
+  const house = new THREE.SpotLight('#ffe2c4', 300 * bright, 70, 0.95, 0.8, 1.7);
   house.position.set(0, height - 0.2, 1);
-  house.target.position.set(0, 1.5, 12);
+  house.target.position.set(0, 1.5, HALL.front + HALL.rows * HALL.depth * 0.55);
   house.castShadow = true;
   house.shadow.mapSize.set(2048, 2048);
   house.shadow.bias = -0.0006;
@@ -152,8 +154,9 @@ export function buildCinema({ seats, art, renderer }) {
   root.add(fill);
 
   const leather = new THREE.MeshStandardMaterial({ color: '#fff', roughness: 0.5, metalness: 0 });
-  const seatMesh = instanced(reclinerLeather(), leather, seats, true);
-  root.add(seatMesh, instanced(reclinerBase(), matte('#1c1214', { roughness: 0.7 }), seats, true));
+  const size = [Math.min(1, HALL.pitch / 0.98), 1, Math.min(1, HALL.depth / 1.7)];
+  const seatMesh = instanced(reclinerLeather().scale(...size), leather, seats, true);
+  root.add(seatMesh, instanced(reclinerBase().scale(...size), matte('#1c1214', { roughness: 0.7 }), seats, true));
   const crowd = instanced(person(), matte('#fff'), seats, true);
   const shades = ['#2d2430', '#3b2a2a', '#23303a', '#40342c', '#4a4540'].map((c) => new THREE.Color(c));
   seats.forEach((s, i) => crowd.setColorAt(i, shades[(i * 7 + s.num) % shades.length]));
@@ -164,12 +167,12 @@ export function buildCinema({ seats, art, renderer }) {
   return Object.assign(set, {
     seatMesh, environmentIntensity: 0.23, crowd, texture, environment, peopleOnlyFromSeat: true,
     leather: '#7a141c', takenLeather: '#1d1214',
-    background: '#0c0708', fog: [40, 90], bloom: [0.22, 0.5, 0.9],
+    background: '#0c0708', fog: [50, 110], bloom: [0.22, 0.5, 0.9],
     look: new THREE.Vector3(SCREEN.x, SCREEN.y - 0.5, SCREEN.z), eye: 1.3,
-    overview: { pos: new THREE.Vector3(0, 8.6, -4.6), target: new THREE.Vector3(0, 0.6, 9.4), min: 6, max: 17, polar: 1.45, inside: [halfW - 0.7, height - 0.5, wallZ + 0.8, backZ - 0.8] },
+    overview: { pos: new THREE.Vector3(0, height - 0.8, SCREEN.z + 2.4), target: new THREE.Vector3(0, HALL.rows * HALL.rise * 0.18, HALL.front + HALL.rows * HALL.depth * 0.38), min: 6, max: 30, polar: 1.45, inside: [halfW - 0.7, height - 0.5, wallZ + 0.8, backZ - 0.8] },
     update(t, mode, dt) {
       level += ((mode === 'seat' ? 0.04 : 1) - level) * (1 - Math.exp(-dt * 1.4));
-      house.intensity = 300 * level;
+      house.intensity = 300 * bright * level;
       fill.intensity = 0.05 + 0.2 * level;
       lamps.forEach((l) => { l.intensity = 3 + 13 * level; });
       washMaterial.opacity = 0.16 + 0.84 * level;
