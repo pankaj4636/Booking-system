@@ -12,7 +12,7 @@ const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
 const COLORS = { taken: '#3b3036', selected: '#ffffff', hover: '#fff0c9' };
 
 export class Venue {
-  constructor(canvas, { kind, seats, tiers, eventId, taken, hall, onSeat, onSection, onHover, onMode }) {
+  constructor(canvas, { kind, seats, tiers, eventId, taken, hall, flyover, onSeat, onSection, onHover, onMode }) {
     Object.assign(this, { canvas, kind, seats, taken, onSeat, onSection, onHover, onMode });
     this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.index = new Map(seats.map((s, i) => [s.id, i]));
@@ -41,8 +41,8 @@ export class Venue {
     this.scene.add(this.set.root);
 
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.08, 700);
-    this.controls = new OrbitControls(this.camera, canvas);
-    Object.assign(this.controls, { enablePan: false, enableDamping: true, dampingFactor: 0.08, rotateSpeed: 0.55 });
+    if (!flyover) this.controls = new OrbitControls(this.camera, canvas);
+    if (this.controls) Object.assign(this.controls, { enablePan: false, enableDamping: true, dampingFactor: 0.08, rotateSpeed: 0.55 });
 
     this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), ...this.set.bloom);
@@ -53,11 +53,45 @@ export class Venue {
     this.sectionInfo = this.measureSections();
     this.paint();
     this.placePeople();
-    this.bind();
+    this.handlers = {};
+    if (flyover) this.planFlyover(flyover);
+    else this.bind();
+    this.observer = new ResizeObserver(() => this.resize());
+    this.observer.observe(canvas.parentElement);
     this.resize();
-    this.overview(true);
+    if (!flyover) this.overview(true);
     this.clock = new THREE.Timer();
-    this.renderer.setAnimationLoop(() => this.frame());
+    this.play(true);
+  }
+
+  play(on) { this.renderer.setAnimationLoop(on ? () => this.frame() : null); }
+
+  // The landing page: no input, the camera follows this.progress (0 above the arena, 1 in the seat).
+  planFlyover(id) {
+    const s = this.seats[this.index.get(id)];
+    this.seatId = id;
+    this.placePeople();
+    this.progress = this.eased = 0;
+    this.path = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(34, 74, 92), new THREE.Vector3(30, 38, 58), new THREE.Vector3(12, 13, 26),
+      new THREE.Vector3(s.x, s.y + this.set.eye, s.z),
+    ]);
+    this.gaze = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-6, 0, -12), new THREE.Vector3(0, 3, -20), new THREE.Vector3(0, 6, -30), this.set.look.clone(),
+    ]);
+  }
+
+  followPath(t, dt) {
+    this.eased += (this.progress - this.eased) * (1 - Math.exp(-dt * 5));
+    const p = Math.min(1, Math.max(0, this.eased));
+    const wide = this.camera.aspect < 1 ? 1.3 : 1;
+    this.path.getPoint(p, this.camera.position);
+    const sway = Math.sin(t * 0.12) * 0.12 * (1 - p);
+    this.camera.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), sway).multiplyScalar(1 + (wide - 1) * (1 - p));
+    this.camera.fov = THREE.MathUtils.lerp(44, this.camera.aspect < 1 ? 74 : 58, p);
+    this.camera.updateProjectionMatrix();
+    this.camera.lookAt(this.gaze.getPoint(p));
+    this.mode = p > 0.72 ? 'seat' : 'overview';
   }
 
   measureSections() {
@@ -203,8 +237,6 @@ export class Venue {
       },
     };
     for (const [name, fn] of Object.entries(this.handlers)) el.addEventListener(name, fn);
-    this.observer = new ResizeObserver(() => this.resize());
-    this.observer.observe(el.parentElement);
   }
 
   turn(yaw, pitch) {
@@ -264,7 +296,8 @@ export class Venue {
     const dt = Math.min(this.clock.getDelta(), 0.1);
     const t = this.clock.getElapsed();
     const f = this.flight;
-    if (f) {
+    if (this.path) this.followPath(t, dt);
+    else if (f) {
       f.k = Math.min(1, f.k + dt / f.time);
       const k = ease(f.k);
       this.camera.position.lerpVectors(f.from.pos, f.pos, k);
@@ -301,7 +334,7 @@ export class Venue {
   dispose() {
     this.renderer.setAnimationLoop(null);
     this.observer.disconnect();
-    this.controls.dispose();
+    this.controls?.dispose();
     for (const [name, fn] of Object.entries(this.handlers)) this.canvas.removeEventListener(name, fn);
     this.scene.traverse((o) => {
       o.geometry?.dispose();
