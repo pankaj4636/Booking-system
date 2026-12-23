@@ -21,7 +21,7 @@ For development with live reload, run `npm run dev` and open the address Vite pr
 
 ## What it does
 
-- **Concerts:** a stadium with about 9,300 seats. Tap a section to fly in, tap a seat, then look at the stage from it.
+- **Concerts:** a stadium with about 9,300 seats. Tap a section to fly in, then tap a seat to see the stage from it.
 - **Movies:** a 96-seat screening room with leather recliners. Tap a seat to sit in it; the house lights go down and the film starts.
 - **Best seats:** picks the best free seats together. It also works without a mouse or WebGL.
 - **Seat holds:** seats are held for 8 minutes at checkout. A seat cannot be sold twice: the database key on show and seat prevents it.

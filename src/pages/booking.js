@@ -69,7 +69,7 @@ export async function booking(app, showId, current) {
         <i style="background:${t.color}"></i><span>${t.name}<small>${counts[t.id].toLocaleString('en-IN')} left</small></span><b>${rupees(event.prices[t.id])}</b></button>`).join('')}</div>
       <div class="best"><label for="count">Seats together<select id="count">${Array.from({ length: maxSeats }, (_, i) => `<option${String(i + 1) === count ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label>
         <button type="button" class="button quiet" data-act="best">Best seats</button></div>
-      ${picked.length ? `<ul class="picked">${lines()}</ul>` : `<p class="hint">${cinema ? 'Tap any red recliner. Dark ones are taken.' : 'Tap a section to fly in, then tap a seat. Grey ones are taken.'}</p>`}</div>
+      ${picked.length ? `<ul class="picked">${lines()}</ul>` : `<p class="hint">${cinema ? 'Tap any red recliner to see its view. Dark ones are taken.' : 'Tap a section to fly in, then tap a seat to see its view. Grey ones are taken.'}</p>`}</div>
       <div class="total"><dl><dt>${picked.length === 1 ? '1 seat' : `${picked.length} seats`}${picked.length ? ', with fee' : ''}</dt><dd>${rupees(total)}</dd></dl>
       <button type="button" class="button" data-act="hold"${picked.length ? '' : ' disabled'}>Continue</button></div>`;
   }
@@ -196,7 +196,7 @@ export async function booking(app, showId, current) {
     venue = new Venue($('canvas'), {
       kind: event.kind, seats, tiers, eventId: event.id, taken,
       onSection: (name) => venue.focusSection(name),
-      onSeat: (s) => { if (toggle(s.id)) { if (cinema) venue.viewSeat(s.id); } },
+      onSeat: (s) => { if (toggle(s.id)) venue.viewSeat(s.id); },
       onHover(h) {
         tip.hidden = !h?.seat || !h.w;
         if (tip.hidden) return;
