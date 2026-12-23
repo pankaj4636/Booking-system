@@ -6,7 +6,7 @@ const rowName = (i) => String.fromCharCode(65 + i);
 const round = (n) => Math.round(n * 1000) / 1000;
 
 export const STAGE = { x: 0, y: 5, z: -32 };
-export const SCREEN = { x: 0, y: 4.7, z: -7, width: 17, height: 7.1 };
+export const SCREEN = { x: 0, y: 4.6, z: -7, width: 14, height: 5.9 };
 
 // Bowl geometry, also used to draw the concrete steps under the seats.
 export const BOWL = {
@@ -57,7 +57,7 @@ function stadium() {
   // Floor: nine blocks in front of the stage.
   for (let block = 0; block < 9; block++) {
     const cx = ((block % 3) - 1) * 12.6;
-    const front = -20.5 + Math.floor(block / 3) * 13;
+    const front = -15.5 + Math.floor(block / 3) * 12.4;
     for (let r = 0; r < 10; r++) {
       for (let n = 0; n < 14; n++) {
         const x = cx + (n - 6.5) * 0.76;
@@ -95,25 +95,18 @@ function stadium() {
   return seats;
 }
 
+// A small screening room: eight rows of twelve leather recliners, steps on both sides.
+export const HALL = { rows: 8, perRow: 12, pitch: 0.98, front: 3.2, depth: 2.05, rise: 0.42, width: 19 };
+
 function cinema() {
   const seats = [];
-  let z = 3;
-  let y = 0;
-  for (let r = 0; r < 14; r++) {
-    const recliner = r >= 12;
-    const tier = recliner ? 'recliner' : r < 4 ? 'classic' : 'prime';
-    const count = recliner ? 12 : 20;
-    const width = recliner ? 1.1 : 0.7;
-    const side = recliner ? 2 : 4;
-    for (let n = 0; n < count; n++) {
-      const aisle = n < side ? -1 : n >= count - side ? 1 : 0;
-      const x = (n - (count - 1) / 2) * width + aisle * 1.15;
-      const sz = z - x * x * 0.012;
+  for (let r = 0; r < HALL.rows; r++) {
+    const tier = r >= 6 ? 'recliner' : r < 2 ? 'classic' : 'prime';
+    for (let n = 0; n < HALL.perRow; n++) {
+      const x = (n - (HALL.perRow - 1) / 2) * HALL.pitch;
       seat(seats, tier[0].toUpperCase() + tier.slice(1), rowName(r), n + 1, tier,
-        x, y, sz, facing(x, sz, 0, SCREEN.z - 14));
+        x, r * HALL.rise, HALL.front + r * HALL.depth, 0);
     }
-    z += r >= 11 ? 1.95 : 1.22;
-    y += r >= 11 ? 0.55 : 0.36;
   }
   return seats;
 }
@@ -131,9 +124,9 @@ export const LAYOUTS = {
   movie: {
     build: cinema,
     tiers: [
-      { id: 'recliner', name: 'Recliner', color: '#ffd9a0' },
+      { id: 'recliner', name: 'Back row luxe', color: '#ffd9a0' },
       { id: 'prime', name: 'Prime', color: '#ff6a3d' },
-      { id: 'classic', name: 'Classic', color: '#6fc3d6' },
+      { id: 'classic', name: 'Front', color: '#6fc3d6' },
     ],
   },
 };

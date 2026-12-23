@@ -4,7 +4,7 @@
 export const EVENTS = [
   {
     id: 'neon-monsoon', kind: 'concert', title: 'Neon Monsoon',
-    tagline: 'Paper Lanterns, live in the round of rain and light',
+    tagline: 'Paper Lanterns in concert, under rain and lantern light',
     venue: 'Harbour Stadium, Mumbai', length: '2 h 30 min', rating: 'All ages',
     prices: { floor: 6500, box: 14000, lower: 4200, upper: 1800 }, times: ['19:30'],
   },
